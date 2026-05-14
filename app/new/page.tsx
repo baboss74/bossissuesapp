@@ -1,6 +1,23 @@
-export default function NewIssue() {
+import {
+  getVendors,
+  getClaimTypes,
+  getPeople,
+  getLocations,
+} from "@/lib/sheets-data";
+import IntakeForm from "./intake-form";
+
+export const dynamic = "force-dynamic";
+
+export default async function NewIssuePage() {
+  const [vendors, claimTypes, people, locations] = await Promise.all([
+    getVendors(),
+    getClaimTypes(),
+    getPeople(),
+    getLocations(),
+  ]);
+
   return (
-    <main className="min-h-screen bg-zinc-50 px-6 py-16">
+    <main className="min-h-screen bg-zinc-50 px-6 py-12">
       <div className="mx-auto max-w-2xl">
         <a href="/" className="text-sm text-zinc-500 hover:text-zinc-900">
           ← Back
@@ -9,12 +26,16 @@ export default function NewIssue() {
           New issue
         </h1>
         <p className="mt-2 text-zinc-600">
-          Intake form goes here. Coming next: type-aware fields, photo upload,
-          default-owner logic.
+          Quick intake. Photos and stage details can be added on the next
+          screen.
         </p>
-        <div className="mt-8 rounded-lg border border-dashed border-zinc-300 bg-white p-8 text-center text-sm text-zinc-500">
-          Stub — not yet implemented.
-        </div>
+
+        <IntakeForm
+          vendors={vendors.map((v) => v.name)}
+          claimTypes={claimTypes}
+          people={people.map((p) => p.name)}
+          locations={locations}
+        />
       </div>
     </main>
   );
