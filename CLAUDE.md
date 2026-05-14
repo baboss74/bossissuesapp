@@ -12,7 +12,7 @@ Replaces loose tracking that previously happened in QFloors and a Google Sheet. 
 - TypeScript, Tailwind 4
 - Google Sheets API (backend data store, via service account)
 - Google Drive API (photo storage, folder per issue)
-- Deploy: Vercel free tier → bossissuesapp.vercel.app
+- Deploy: Vercel free tier → bossissues.vercel.app
 - Auth: unique URL per installer for field reporting; simple password for office users
 
 ## Domain model

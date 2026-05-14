@@ -35,4 +35,4 @@ See `CLAUDE.md` for the full domain model and product decisions.
 
 GitHub → Vercel integration. Push to `main` deploys to production. Configure the same env vars in Vercel project settings.
 
-Production URL: `bossissuesapp.vercel.app`
+Production URL: `bossissues.vercel.app`
