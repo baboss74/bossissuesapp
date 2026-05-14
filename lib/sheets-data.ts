@@ -157,6 +157,66 @@ export async function getIssue(claimId: string) {
   };
 }
 
+/** Update an issue by Claim ID. Rewrites the entire row to keep the API simple. */
+export interface UpdateIssueInput {
+  status?: string;
+  location?: string;
+  customer?: string;
+  amountAtRisk?: number | "";
+  claimType?: string;
+  supplier?: string;
+  dateFiledWithVendor?: string;
+  vendorClaimNumber?: string;
+  materialsReceivedDate?: string;
+  materialsAmount?: number | "";
+  laborReceivedDate?: string;
+  laborAmount?: number | "";
+  owner?: string;
+  notes?: string;
+}
+
+export async function updateIssue(claimId: string, patch: UpdateIssueInput): Promise<boolean> {
+  const sheets = getSheetsClient();
+  // Find row index
+  const res = await sheets.spreadsheets.values.get({
+    spreadsheetId: SHEETS_ID,
+    range: `${SPREADSHEET.tabs.issues}!A2:Q`,
+  });
+  const rows = (res.data.values ?? []) as string[][];
+  const rowIdx = rows.findIndex((r) => r[0] === claimId);
+  if (rowIdx === -1) return false;
+  const existing = rows[rowIdx];
+  // Build the merged row
+  const merged = [
+    existing[0], // Claim ID (immutable)
+    existing[1], // Date Opened (immutable)
+    patch.status ?? existing[2] ?? "",
+    patch.location ?? existing[3] ?? "",
+    patch.customer ?? existing[4] ?? "",
+    patch.amountAtRisk !== undefined ? (patch.amountAtRisk === "" ? "" : patch.amountAtRisk) : existing[5] ?? "",
+    patch.claimType ?? existing[6] ?? "",
+    patch.supplier ?? existing[7] ?? "",
+    patch.dateFiledWithVendor ?? existing[8] ?? "",
+    patch.vendorClaimNumber ?? existing[9] ?? "",
+    patch.materialsReceivedDate ?? existing[10] ?? "",
+    patch.materialsAmount !== undefined ? (patch.materialsAmount === "" ? "" : patch.materialsAmount) : existing[11] ?? "",
+    patch.laborReceivedDate ?? existing[12] ?? "",
+    patch.laborAmount !== undefined ? (patch.laborAmount === "" ? "" : patch.laborAmount) : existing[13] ?? "",
+    patch.owner ?? existing[14] ?? "",
+    existing[15] ?? "", // Photos URL (immutable — set on create)
+    patch.notes ?? existing[16] ?? "",
+  ];
+  // Row in sheet = rowIdx + 2 (0-indexed array + header)
+  const sheetRow = rowIdx + 2;
+  await sheets.spreadsheets.values.update({
+    spreadsheetId: SHEETS_ID,
+    range: `${SPREADSHEET.tabs.issues}!A${sheetRow}:Q${sheetRow}`,
+    valueInputOption: "USER_ENTERED",
+    requestBody: { values: [merged] },
+  });
+  return true;
+}
+
 /** Fetch all issues (for the dashboard). */
 export async function listIssues() {
   const sheets = getSheetsClient();
