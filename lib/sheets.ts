@@ -42,5 +42,6 @@ export const SPREADSHEET = {
     locations: "Locations",
     statuses: "Statuses",
     settings: "Settings",
+    installers: "Installers",
   },
 } as const;

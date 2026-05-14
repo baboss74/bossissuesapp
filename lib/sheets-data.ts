@@ -64,6 +64,19 @@ export async function getStatuses(): Promise<StatusRow[]> {
   return rows.filter((r) => r[0]).map((r) => ({ name: r[0], notes: r[1] ?? "" }));
 }
 
+export type InstallerRow = { name: string; slug: string; active: boolean; notes: string };
+export async function getInstallers(): Promise<InstallerRow[]> {
+  const rows = await readRows(SPREADSHEET.tabs.installers);
+  return rows
+    .filter((r) => r[0])
+    .map((r) => ({ name: r[0], slug: r[1] ?? "", active: toBool(r[2]), notes: r[3] ?? "" }));
+}
+
+export async function getInstallerBySlug(slug: string): Promise<InstallerRow | null> {
+  const list = await getInstallers();
+  return list.find((i) => i.slug === slug && i.active) ?? null;
+}
+
 /** Read existing Claim IDs from the Issues tab, return the next "YYYY-NNN" id. */
 export async function getNextClaimId(): Promise<string> {
   const sheets = getSheetsClient();
